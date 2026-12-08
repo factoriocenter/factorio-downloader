@@ -39,29 +39,36 @@ if (empty($selectedVersion)) {
     $currentSpaceAgeVersion = $showSpaceAge ? $selectedVersion : $defaultSpaceAgeVersion;
 }
 
-// Functions to determine whether a version is experimental in each category
+// Functions to determine whether a version is experimental in each category.
+// A version counts as experimental unless it is positively listed as STABLE for
+// that distro, so a version missing from a list can never show up as "Stable".
+if (!function_exists('factorio_is_experimental_in')) {
+    function factorio_is_experimental_in($ver, $stableList) {
+        return !(is_array($stableList) && in_array($ver, $stableList, true));
+    }
+}
 if (!function_exists('isFactorioExperimental')) {
     function isFactorioExperimental($ver) {
-        global $experimentalFactorioVersions;
-        return is_array($experimentalFactorioVersions) && in_array($ver, $experimentalFactorioVersions);
+        global $validFactorioVersions;
+        return factorio_is_experimental_in($ver, $validFactorioVersions);
     }
 }
 if (!function_exists('isDemoExperimental')) {
     function isDemoExperimental($ver) {
-        global $experimentalDemoVersions;
-        return is_array($experimentalDemoVersions) && in_array($ver, $experimentalDemoVersions);
+        global $validDemoVersions;
+        return factorio_is_experimental_in($ver, $validDemoVersions);
     }
 }
 if (!function_exists('isServerExperimental')) {
     function isServerExperimental($ver) {
-        global $experimentalServerVersions;
-        return is_array($experimentalServerVersions) && in_array($ver, $experimentalServerVersions);
+        global $validServerVersions;
+        return factorio_is_experimental_in($ver, $validServerVersions);
     }
 }
 if (!function_exists('isSpaceAgeExperimental')) {
     function isSpaceAgeExperimental($ver) {
-        global $experimentalSpaceAgeVersions;
-        return is_array($experimentalSpaceAgeVersions) && in_array($ver, $experimentalSpaceAgeVersions);
+        global $validSpaceAgeVersions;
+        return factorio_is_experimental_in($ver, $validSpaceAgeVersions);
     }
 }
 

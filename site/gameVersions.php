@@ -14,10 +14,10 @@
       <div class="flex flex-center flex-wrap">
         <?php
           // Display the $versions array from config.php.
-          // Stable/experimental classification follows the base game (Factorio alpha),
-          // matching the official site: stable in white/bold, experimental in gray.
+          // Stable/experimental comes from the official factorio.com archive
+          // (versions.json "channels"): stable in white, experimental in gray.
           foreach ($versions as $ver) {
-              $stateClass = isFactorioExperimental($ver) ? 'version-experimental' : 'version-stable';
+              $stateClass = factorio_version_channel($ver) === 'stable' ? 'version-stable' : 'version-experimental';
               echo '<a href="?ver=' . urlencode($ver) . '" class="slot-button-inline ' . $stateClass . '">'
                    . htmlspecialchars($ver) . '</a> ';
           }

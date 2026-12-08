@@ -180,6 +180,27 @@ $versions = array_merge(
 $versions = array_values(array_unique($versions));
 usort($versions, fn($a, $b) => version_compare($b, $a)); // descending
 
+// Official channel of each version (version => "stable" | "experimental"), taken by
+// the updater from the factorio.com archive page. Drives the version picker colors.
+$versionChannels = isset($versionData['channels']) && is_array($versionData['channels'])
+    ? $versionData['channels']
+    : [];
+
+if (!function_exists('factorio_version_channel')) {
+    /**
+     * Channel of a version as factorio.com shows it. Falls back to the base game's
+     * stable list when the data has no "channels" map (older versions.json). A
+     * version that is not positively known to be stable is treated as experimental.
+     */
+    function factorio_version_channel(string $ver): string {
+        global $versionChannels, $validFactorioVersions;
+        if (isset($versionChannels[$ver])) {
+            return $versionChannels[$ver] === 'stable' ? 'stable' : 'experimental';
+        }
+        return in_array($ver, $validFactorioVersions ?? [], true) ? 'stable' : 'experimental';
+    }
+}
+
 // ------------------------------------------------------------------
 // Defaults for each category (highest stable release per distro)
 // ------------------------------------------------------------------

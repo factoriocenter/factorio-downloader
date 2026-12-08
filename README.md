@@ -168,11 +168,21 @@ Version data is **not maintained by hand**. It lives in `versions.json`, split b
   "demo":     { "stable": ["..."], "experimental": ["..."] },
   "server":   { "stable": ["..."], "experimental": ["..."] },
   "spaceage": { "stable": ["..."], "experimental": ["..."] },
-  "all":      ["2.1.9", "...", "0.6.4"]
+  "all":      ["2.1.9", "...", "0.6.4"],
+  "channels": { "2.1.9": "experimental", "...": "...", "0.6.4": "stable" }
 }
 ```
 
-**A daily GitHub Action** (`.github/workflows/update-versions.yml`, 08:00 BRT / 11:00 UTC) reads two official Factorio APIs — [`latest-releases`](https://factorio.com/api/latest-releases) and [`get-available-versions`](https://updater.factorio.com/get-available-versions) — and commits `versions.json` only when something actually changed: a new experimental release, or an experimental build promoted to stable. No version already known is ever dropped. Run it yourself with:
+Each version sits in exactly one channel per distribution. `channels` is the official channel of every version and is what the version picker uses for its colors.
+
+**A daily GitHub Action** (`.github/workflows/update-versions.yml`, 08:00 BRT / 11:00 UTC) rebuilds `versions.json` from Factorio's own data and commits it only when something actually changed:
+
+- **[Official version archive](https://factorio.com/download/archive/)** is the source of truth. It lists every release and marks each one `version-button-stable` or `version-button-experimental`, exactly as factorio.com shows them. Every listed version goes to the base game (and to Space Age from `2.0.7`), with its official channel. Versions that were the experimental head for less than a day are therefore never lost, and an old version that factorio.com reclassifies is reclassified here too.
+- **[`latest-releases`](https://factorio.com/api/latest-releases)** gives the current head of each build. A current stable head counts as stable even before the archive page updates; a brand-new version not yet on the archive starts as experimental.
+- **[`get-available-versions`](https://updater.factorio.com/get-available-versions)** adds headless (server) versions, restricted to versions the archive also lists.
+- **`/download/archive/<version>`** is read only for versions new to that run, to detect whether a demo and a headless package were published for them (the demo is not released for every version).
+
+If the archive page is down or looks truncated, nothing already known is reclassified and only the `latest-releases` heads are applied. No version already known is ever dropped. Run it yourself with:
 
 ```bash
 php scripts/update-versions.php

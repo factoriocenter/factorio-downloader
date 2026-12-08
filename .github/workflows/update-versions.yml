@@ -1,7 +1,7 @@
 name: Update Factorio versions
 
-# Checks the official Factorio APIs once a day and updates versions.json when a
-# new experimental release appears or an experimental build is promoted to stable.
+# Checks the official Factorio archive page and APIs once a day and rebuilds versions.json
+# (versions + official stable/experimental channel) when anything changed.
 # Runs scripts/update-versions.php and commits the result straight to main.
 
 on:
